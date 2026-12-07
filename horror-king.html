@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Horror King — Automatic Video Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#14141c;--line:#2b2b39;--red:#d82c39;--muted:#a5a5b5;--text:#f4f4f7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#351018 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px;text-align:center;border-bottom:1px solid var(--line)}header h1{margin:0;font-size:clamp(25px,5vw,42px);letter-spacing:1px}header p{margin:8px 0 0;color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:18px;display:grid;gap:16px}.panel{background:linear-gradient(145deg,#191923,#111117);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 35px #0005}
+h2{font-size:19px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:#d7d7e0;font-size:13px;margin:0 0 6px}input,textarea,select{width:100%;background:#0b0b11;border:1px solid #393946;color:white;border-radius:10px;padding:12px;font:inherit}textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:750;cursor:pointer;background:#292936;color:white}button.primary{background:linear-gradient(100deg,#9f1424,#ed3542);color:white}button:disabled{opacity:.45;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+small,.muted{color:var(--muted)}.status{padding:11px;border-radius:10px;background:#0c0c12;border:1px solid var(--line);margin-top:12px;white-space:pre-wrap}
+.progress{height:7px;background:#282832;border-radius:20px;overflow:hidden;margin-top:10px}.progress i{display:block;width:0;height:100%;background:#e13a48;transition:width .3s}
+#result{display:none}.scene{border:1px solid var(--line);padding:13px;border-radius:12px;margin:10px 0;background:#101018}.scene h3{margin:0 0 7px;font-size:16px}.scene p{line-height:1.55;white-space:pre-wrap}.tag{display:inline-block;font-size:11px;color:#ffb9c0;border:1px solid #6e2630;padding:3px 7px;border-radius:20px;margin:0 5px 6px 0}
+.notice{font-size:13px;line-height:1.55;color:#c6c6d1}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:650px){.grid,.two{grid-template-columns:1fr}main{padding:12px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>☠ THE HORROR KING</h1><p>One Topic → Hindi Horror Story → Scene Prompts → Production Pack</p></header>
+<main>
+<section class="panel">
+<h2>1. अपनी Horror Video तैयार करें</h2>
+<div class="grid">
+<div><label>कहानी का Topic</label><input id="topic" placeholder="जैसे: रात का दूध, सुनसान हवेली, आखिरी ट्रेन"></div>
+<div><label>वीडियो की अवधि</label><select id="duration"><option value="15">15 मिनट</option><option value="10">10 मिनट</option><option value="8">8 मिनट</option><option value="5">5 मिनट</option></select></div>
+<div><label>कहानी की जगह</label><input id="place" value="भारत का एक छोटा कस्बा"></div>
+<div><label>Visual Style</label><select id="style"><option>Premium 2D animated horror story illustration, vector cartoon art, clean outlines, soft shading, cinematic composition, brown and warm color palette, consistent characters, no realism, no 3D</option><option>Cinematic realistic Indian horror film, moody lighting, detailed environments, consistent characters</option></select></div>
+</div>
+<div style="margin-top:12px"><label>किरदार / खास निर्देश (वैकल्पिक)</label><textarea id="notes" placeholder="मुख्य किरदार का नाम, उम्र, कपड़े, कहानी में ट्विस्ट आदि"></textarea></div>
+<div class="actions"><button class="primary" id="make">कहानी और Scene Prompts बनाओ</button><button id="promptOnly">AI Prompt कॉपी करो</button></div>
+<div class="status" id="status">शुरू करने के लिए Topic लिखें। AI कहानी बनाने के लिए Gemini API Key डालें। बिना Key के आप पूरा तैयार Master Prompt कॉपी कर सकते हैं।</div>
+<div class="progress"><i id="bar"></i></div>
+</section>
+<section class="panel">
+<h2>2. AI API Key (वैकल्पिक)</h2>
+<label>Google Gemini API Key</label><input id="key" type="password" placeholder="अपनी Gemini API key यहाँ डालें">
+<div class="actions"><button id="saveKey">Key इस डिवाइस में सेव करें</button><button id="clearKey">Key हटाएँ</button></div>
+<p class="notice">Key केवल आपके इस ब्राउज़र के local storage में रखी जाती है और सीधे Google Gemini API को भेजी जाती है। इसे किसी के साथ साझा न करें। API की मुफ्त सीमा/उपलब्धता Google की शर्तों पर निर्भर है।</p>
+</section>
+<section class="panel" id="result">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">3. आपका Production Pack</h2><span class="tag" id="count"></span></div>
+<div class="actions"><button id="downloadTxt">Narration TXT डाउनलोड</button><button id="downloadJson">Scenes JSON डाउनलोड</button><button id="copyAll">पूरा Pack कॉपी</button><button id="speak">Voice Preview ▶</button><button id="stop">Voice रोकें</button></div>
+<div id="story"></div>
+</section>
+<section class="panel">
+<h2>4. आगे का Automatic Video Workflow</h2>
+<div class="two">
+<div><span class="tag">STEP 1</span><p>30 कहानी Scenes को छोटे 6–8 सेकंड के shots में बाँटना।</p></div>
+<div><span class="tag">STEP 2</span><p>हर Scene के लिए consistent character image बनाना।</p></div>
+<div><span class="tag">STEP 3</span><p>MuAPI या उपलब्ध video model से motion clips बनाना।</p></div>
+<div><span class="tag">STEP 4</span><p>Hindi voice, music, SFX और clips को जोड़कर MP4 export करना।</p></div>
+</div>
+<p class="notice">यह पहला Creator Module है: यह कहानी, narration और scene-wise image/video prompts तैयार करता है। वास्तविक AI motion clips और final MP4 के लिए आपके मौजूदा MuAPI मॉडल/API key तथा बाद में video-rendering integration की जरूरत होगी। यह पेज अभी खुद से 15 मिनट का MP4 बनाने का दावा नहीं करता।</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let pack=null;
+const setStatus=(s,p)=>{$('status').textContent=s;if(p!==undefined)$('bar').style.width=p+'%'};
+const promptText=()=>`आप The Horror King YouTube चैनल के लिए ${$('duration').value} मिनट की मौलिक हिंदी हॉरर कहानी लिखें। Topic: ${$('topic').value||'[TOPIC]'}। स्थान: ${$('place').value}। निर्देश: पूरी कहानी natural spoken Hindi में हो; पहले 15 सेकंड में शक्तिशाली hook, हर 30-45 सेकंड में suspense/re-hook, believable Indian setting, emotional drama, डरावना वातावरण, कम से कम 2 बड़े twists, satisfying लेकिन unsettling ending। किसी वास्तविक घटना का झूठा दावा न करें। कुल narration लगभग ${Number($('duration').value)*125} से ${Number($('duration').value)*140} शब्द रखें। लगभग 30 scenes (15 मिनट के लिए) में बाँटें। हर scene में narration, image_prompt और चार अलग-अलग 6-8 second video_shots दें। Character descriptions पूरी कहानी में समान रहें। Visual style: ${$('style').value}। अतिरिक्त निर्देश: ${$('notes').value||'कोई नहीं'}। केवल valid JSON लौटाएँ, format: {"title":"...","logline":"...","characters":[{"name":"...","description":"..."}],"narration":"पूरी continuous narration","scenes":[{"scene":1,"heading":"...","narration":"...","image_prompt":"English detailed prompt...","video_shots":["English 6-8 sec motion prompt 1","...four shots..."],"sound":"..."}],"youtube":{"titles":["..."],"description":"...","tags":["..."]}}.`;
+$('promptOnly').onclick=()=>{navigator.clipboard?.writeText(promptText());setStatus('Master Prompt कॉपी हो गया। इसे अपने AI chat में paste करें।',100)};
+$('saveKey').onclick=()=>{localStorage.setItem('hk_gemini_key',$('key').value.trim());setStatus('Key इस डिवाइस में सेव हो गई।',100)};
+$('clearKey').onclick=()=>{localStorage.removeItem('hk_gemini_key');$('key').value='';setStatus('Saved Key हटा दी गई।',0)};
+$('key').value=localStorage.getItem('hk_gemini_key')||'';
+function dl(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function render(data){pack=data;$('result').style.display='block';$('count').textContent=(data.scenes||[]).length+' Scenes';let html=`<h2>${esc(data.title||'आपकी कहानी')}</h2><p>${esc(data.logline||'')}</p><h3>मुख्य किरदार</h3>`;(data.characters||[]).forEach(c=>html+=`<div class="scene"><b>${esc(c.name)}</b><p>${esc(c.description)}</p></div>`);html+=`<h3>पूरी Narration</h3><div class="scene"><p>${esc(data.narration||'')}</p></div><h3>Scene by Scene Prompts</h3>`;(data.scenes||[]).forEach(s=>{html+=`<div class="scene"><h3>Scene ${s.scene}: ${esc(s.heading||'')}</h3><p><b>Narration:</b>\n${esc(s.narration||'')}</p><p><b>Image Prompt:</b>\n${esc(s.image_prompt||'')}</p><p><b>Video Shots (6–8 sec each):</b>\n${(s.video_shots||[]).map((x,i)=>`${i+1}. ${esc(x)}`).join('\n')}</p><p><b>Sound:</b> ${esc(s.sound||'')}</p></div>`});if(data.youtube)html+=`<div class="scene"><h3>YouTube Package</h3><p><b>Titles:</b> ${(data.youtube.titles||[]).map(esc).join(' | ')}</p><p>${esc(data.youtube.description||'')}</p><p><b>Tags:</b> ${(data.youtube.tags||[]).map(esc).join(', ')}</p></div>`;$('story').innerHTML=html;$('result').scrollIntoView({behavior:'smooth'});}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('make').onclick=async()=>{const key=$('key').value.trim()||localStorage.getItem('hk_gemini_key');if(!$('topic').value.trim()){setStatus('पहले Topic लिखें।');return}if(!key){setStatus('Gemini API Key नहीं मिली। Master Prompt कॉपी करके किसी AI में इस्तेमाल करें।');return}$('make').disabled=true;setStatus('AI कहानी और Scene Prompts तैयार कर रहा है… इसमें कुछ समय लग सकता है।',10);try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:promptText()}]}],generationConfig:{responseMimeType:'application/json',temperature:0.85}})});const j=await r.json();if(!r.ok)throw Error(j.error?.message||'Gemini API request failed');let raw=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';raw=raw.replace(/^```json\s*/i,'').replace(/\s*```$/,'');const data=JSON.parse(raw);if(!data.scenes?.length)throw Error('AI response में scenes नहीं मिले। फिर कोशिश करें।');render(data);setStatus('Production Pack तैयार है। अब TXT/JSON डाउनलोड कर सकते हैं।',100)}catch(e){setStatus('त्रुटि: '+e.message+'\nMaster Prompt कॉपी करके AI में इस्तेमाल कर सकते हैं।')}finally{$('make').disabled=false}};
+$('downloadTxt').onclick=()=>{if(!pack)return;let t=`${pack.title||''}\n\n${pack.narration||''}\n\n`;for(const s of pack.scenes||[])t+=`SCENE ${s.scene}: ${s.heading}\nNARRATION: ${s.narration}\nIMAGE: ${s.image_prompt}\nVIDEO:\n${(s.video_shots||[]).join('\n')}\nSOUND: ${s.sound}\n\n`;dl('The_Horror_King_Narration.txt',t,'text/plain;charset=utf-8')};
+$('downloadJson').onclick=()=>pack&&dl('The_Horror_King_Scenes.json',JSON.stringify(pack,null,2),'application/json');
+$('copyAll').onclick=()=>pack&&navigator.clipboard.writeText(JSON.stringify(pack,null,2));
+$('speak').onclick=()=>{if(!pack?.narration)return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(pack.narration);u.lang='hi-IN';u.rate=.92;speechSynthesis.speak(u)};
+$('stop').onclick=()=>speechSynthesis.cancel();
+</script>
+</body></html>
